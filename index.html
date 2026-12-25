@@ -3,305 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AlpenAtelier – Dein modernes Dirndl-Design</title>
+<title>AlpenAtelier – Dirndl-Konfigurator</title>
 <style>
-  :root { --cream: #FBF9F5; --sand: #F2EDE4; --sage: #3D5245; --sage-light: #E6ECE8; --gold: #B08D57; --charcoal: #1E2420; --muted: #6C726E; --white: #FFFFFF; --border: #E2DDD2; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--cream); color: var(--charcoal); line-height: 1.5; }
-  h1, h2 { font-family: Georgia, serif; }
-  #landing-page { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 2rem 5%; background: radial-gradient(circle at 80% 20%, #EFE9DD 0%, var(--cream) 65%); }
-  .nav-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1.2rem; }
-  .logo { font-family: Georgia, serif; font-size: 1.8rem; font-weight: 700; color: var(--sage); }
-  .logo span { color: var(--gold); font-style: italic; }
-  .badge { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); font-weight: 600; }
-  .hero-content { max-width: 780px; margin: auto 0; padding: 3rem 0; }
-  .hero-content h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.08; margin: 0.8rem 0 1.4rem; }
-  .hero-content h1 em { color: var(--sage); font-style: italic; }
-  .hero-content p { font-size: 1.08rem; color: var(--muted); max-width: 580px; margin-bottom: 2.2rem; }
-  .btn-primary { background-color: var(--sage); color: var(--white); border: none; padding: 1.05rem 2.5rem; font-size: 1.05rem; font-weight: 600; border-radius: 50px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.7rem; }
-  .btn-primary:hover { background-color: #2D3E34; }
-  .hero-features { display: flex; gap: 2rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1.5rem; font-size: 0.88rem; color: var(--muted); }
-  #configurator-page { display: none; min-height: 100vh; flex-direction: column; }
-  .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 1rem 4%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 30px; cursor: pointer; font-size: 0.88rem; }
-  .workspace { display: grid; grid-template-columns: 1fr 1.15fr; flex: 1; }
-  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
-  .stage { background: linear-gradient(180deg, var(--sand) 0%, var(--cream) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; position: relative; border-right: 1px solid var(--border); }
-  .stage-label { position: absolute; top: 1.2rem; left: 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-  #mannequin-svg { width: 100%; max-width: 340px; height: auto; }
-  .controls { padding: 2rem 5%; overflow-y: auto; max-height: calc(100vh - 70px); }
-  .step-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; margin-bottom: 1.2rem; }
-  .step-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.9rem; color: var(--sage); display: flex; align-items: center; gap: 0.5rem; }
-  .step-num { background: var(--sage-light); color: var(--sage); font-size: 0.78rem; font-weight: 700; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
-  .sub-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 0.9rem 0 0.45rem; text-transform: uppercase; }
-  .option-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; }
-  .opt-btn { border: 1px solid var(--border); background: var(--cream); padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.88rem; cursor: pointer; }
-  .opt-btn.active { background: var(--sage); color: var(--white); border-color: var(--sage); }
-  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.6rem; }
-  .swatch-btn { display: flex; align-items: center; gap: 0.6rem; border: 1px solid var(--border); background: var(--white); padding: 0.5rem 0.7rem; border-radius: 10px; cursor: pointer; font-size: 0.82rem; }
-  .swatch-btn.active { border: 2px solid var(--sage); background: var(--sage-light); font-weight: 600; }
-  .dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.15); }
-  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(30,36,32,0.6); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
-  .modal-box { background: var(--white); max-width: 680px; width: 100%; border-radius: 20px; padding: 2rem; max-height: 90vh; overflow-y: auto; }
-  .spec-list { list-style: none; margin: 1.2rem 0; border-top: 1px solid var(--border); }
-  .spec-list li { padding: 0.65rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.92rem; }
+  :root{--cream:#FBF9F5;--sand:#F2EDE4;--sage:#3D5245;--sage-l:#E6ECE8;--gold:#B08D57;--ink:#1E2420;--muted:#6C726E;--border:#E2DDD2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+  h1,h2,.logo{font-family:Georgia,serif}
+  #home{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:2rem 6%;background:radial-gradient(circle at 80% 20%,#EFE9DD,var(--cream) 65%)}
+  .nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:1rem}
+  .logo{font-size:1.7rem;font-weight:700;color:var(--sage)}.logo span{color:var(--gold);font-style:italic}
+  .hero{max-width:720px;margin:auto 0}.hero h1{font-size:clamp(2.5rem,5vw,4.2rem);line-height:1.08;margin:.8rem 0 1.2rem}.hero h1 em{color:var(--sage)}
+  .hero p{color:var(--muted);font-size:1.05rem;margin-bottom:2rem}
+  .btn{background:var(--sage);color:#fff;border:none;padding:1rem 2.2rem;font-size:1rem;font-weight:600;border-radius:50px;cursor:pointer}
+  .btn:hover{background:#2B3B31}
+  .btn-out{background:#fff;border:1px solid var(--border);padding:.55rem 1.1rem;border-radius:30px;cursor:pointer}
+  #app{display:none;min-height:100vh;flex-direction:column}
+  .top{background:#fff;border-bottom:1px solid var(--border);padding:.9rem 4%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+  .grid{display:grid;grid-template-columns:1fr 1.15fr;flex:1}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+  .stage{background:linear-gradient(180deg,var(--sand),var(--cream));display:flex;align-items:center;justify-content:center;padding:2rem;border-right:1px solid var(--border)}
+  svg{width:100%;max-width:320px;height:auto}
+  .panel{padding:1.5rem 5%;overflow-y:auto;max-height:calc(100vh - 65px)}@media(max-width:850px){.panel{max-height:none}}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:1rem}
+  .card h2{font-size:1.2rem;color:var(--sage);margin-bottom:.7rem}
+  .lbl{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin:.7rem 0 .35rem}
+  .opts{display:flex;flex-wrap:wrap;gap:.45rem}
+  .opt{border:1px solid var(--border);background:var(--cream);padding:.45rem .85rem;border-radius:8px;font-size:.85rem;cursor:pointer}
+  .opt.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:1rem;z-index:20}
+  .box{background:#fff;max-width:560px;width:100%;border-radius:16px;padding:1.8rem}
+  ul{list-style:none;margin:1rem 0;border-top:1px solid var(--border)}
+  li{padding:.55rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:.9rem}
 </style>
 </head>
 <body>
-<section id="landing-page">
-  <header class="nav-bar"><div class="logo">Alpen<span>Atelier</span></div><div class="badge">Tradition trifft Moderne</div></header>
-  <div class="hero-content">
-    <div class="badge">Digitaler Trachten-Konfigurator</div>
+
+<div id="home">
+  <div class="nav"><div class="logo">Alpen<span>Atelier</span></div><span style="font-size:.8rem;color:var(--gold);font-weight:600">TRADITION &amp; MODERNE</span></div>
+  <div class="hero">
     <h1>Mei Dirndl. <em>Zeitlos &amp; Modern.</em></h1>
-    <p>Stell dir dein eigenes Traum-Dirndl oder deinen modernen Zweiteiler Schritt für Schritt auf der Schaufensterpuppe zusammen – mit edlen Alpen-Jacquard-Webstoffen, Flügelärmeln, Schürzenschließe und feinen Accessoires. Direkt bereit für deine Schneiderin.</p>
-    <button class="btn-primary" onclick="startConfigurator()">Auf geht’s &rarr;</button>
+    <p>Stell dir dein Traum-Dirndl oder deinen Zweiteiler direkt auf der Schaufensterpuppe zusammen – mit Alpen-Jacquard, Flügelärmeln, Schürzenschließe und Quiet-Luxury-Accessoires. Direkt bereit für deine Schneiderin.</p>
+    <button class="btn" id="go">Auf geht’s &rarr;</button>
   </div>
-  <footer class="hero-features"><div>✦ Einteiler &amp; moderne Zweiteiler</div><div>✦ Jacquard-Webstoffe &amp; schlichtes Leinen/Samt</div><div>✦ Design-Blatt für die Schneiderin speichern</div></footer>
-</section>
-<section id="configurator-page">
-  <div class="topbar">
-    <div class="logo" style="font-size:1.45rem; cursor:pointer;" onclick="backToHome()">Alpen<span>Atelier</span></div>
-    <div style="display:flex; gap:0.6rem;">
-      <button class="btn-outline" onclick="resetDesign()">Zurücksetzen</button>
-      <button class="btn-primary" style="padding:0.65rem 1.4rem; font-size:0.9rem;" onclick="openSummary()">Für Schneiderin fertigstellen</button>
-    </div>
+  <div style="border-top:1px solid var(--border);padding-top:1rem;font-size:.85rem;color:var(--muted)">✦ Einteiler &amp; Zweiteiler &nbsp;·&nbsp; ✦ Jacquard &amp; Plain Stoffe &nbsp;·&nbsp; ✦ Design-Blatt für die Schneiderin</div>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="logo" id="back" style="font-size:1.4rem;cursor:pointer">Alpen<span>Atelier</span></div>
+    <div style="display:flex;gap:.5rem"><button class="btn-out" onclick="location.reload()">Reset</button><button class="btn" id="done" style="padding:.55rem 1.2rem;font-size:.88rem">Für Schneiderin</button></div>
   </div>
-  <div class="workspace">
+  <div class="grid">
     <div class="stage">
-      <div class="stage-label">Live-Vorschau · Schaufensterpuppe</div>
-      <svg id="mannequin-svg" viewBox="0 0 360 660" xmlns="http://w3.org">
+      <svg viewBox="0 0 360 650" xmlns="http://w3.org">
         <defs>
-          <pattern id="pat-jacquard-green" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#3D5245"/><circle cx="6" cy="6" r="2.2" fill="#D8C39E"/><circle cx="18" cy="18" r="2.2" fill="#E6ECE8"/></pattern>
-          <pattern id="pat-jacquard-blue" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#5A768C"/><circle cx="6" cy="6" r="2" fill="#FBF9F5"/><circle cx="17" cy="15" r="2.3" fill="#C7D6E2"/></pattern>
-          <pattern id="pat-jacquard-bordeaux" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#6E2E38"/><circle cx="7" cy="7" r="2.3" fill="#E8C9B5"/><circle cx="18" cy="17" r="2" fill="#B08D57"/></pattern>
+          <pattern id="jqG" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#3D5245"/><circle cx="6" cy="6" r="2" fill="#D8C39E"/><circle cx="15" cy="15" r="2" fill="#E6ECE8"/></pattern>
+          <pattern id="jqB" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#5A768C"/><circle cx="6" cy="6" r="2" fill="#FBF9F5"/><circle cx="15" cy="15" r="2" fill="#C7D6E2"/></pattern>
+          <pattern id="jqR" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#6E2E38"/><circle cx="6" cy="6" r="2" fill="#E8C9B5"/><circle cx="15" cy="15" r="2" fill="#B08D57"/></pattern>
         </defs>
-        <g id="mannequin-base">
-          <rect x="175" y="540" width="10" height="95" fill="#9C7A54"/><ellipse cx="180" cy="635" rx="48" ry="10" fill="#7D5E3C"/>
-          <rect x="170" y="95" width="20" height="32" rx="8" fill="#DFD5C5"/><ellipse cx="180" cy="70" rx="22" ry="28" fill="#E8DFD1"/>
-          <path d="M138 140 Q180 125 222 140 L212 255 L148 255 Z" fill="#E8DFD1"/>
-          <path d="M138 142 Q115 215 112 295 Q118 302 124 295 Q132 225 148 165 Z" fill="#E5DDD0"/>
-          <path d="M222 142 Q245 215 248 295 Q242 302 236 295 Q228 225 212 165 Z" fill="#E5DDD0"/>
-          <rect x="155" y="480" width="12" height="115" fill="#DFD5C5"/><rect x="193" y="480" width="12" height="115" fill="#DFD5C5"/>
-        </g>
-        <g id="layer-shoes"></g><g id="layer-blouse"></g><g id="layer-skirt"></g><g id="layer-bodice"></g><g id="layer-apron"></g><g id="layer-outerwear"></g><g id="layer-accessories"></g>
+        <rect x="175" y="535" width="10" height="90" fill="#9C7A54"/><ellipse cx="180" cy="625" rx="46" ry="9" fill="#7D5E3C"/>
+        <rect x="170" y="95" width="20" height="30" rx="8" fill="#DFD5C5"/><ellipse cx="180" cy="70" rx="22" ry="27" fill="#E8DFD1"/>
+        <path d="M138 140 Q180 125 222 140 L212 255 L148 255 Z" fill="#E8DFD1"/>
+        <path d="M138 142 Q115 215 112 292 Q118 298 124 292 Q132 225 148 165 Z" fill="#E5DDD0"/>
+        <path d="M222 142 Q245 215 248 292 Q242 298 236 292 Q228 225 212 165 Z" fill="#E5DDD0"/>
+        <rect x="155" y="480" width="12" height="110" fill="#DFD5C5"/><rect x="193" y="480" width="12" height="110" fill="#DFD5C5"/>
+        <g id="g-shoes"></g><g id="g-blouse"></g><g id="g-skirt"></g><g id="g-bodice"></g><g id="g-apron"></g><g id="g-outer"></g><g id="g-acc"></g>
       </svg>
     </div>
-    <div class="controls">
-      <div class="step-card">
-        <div class="step-title"><span class="step-num">1</span> Aufbau &amp; Oberteil-Schnitt</div>
-        <div class="sub-label">Modell</div>
-        <div class="option-grid" data-group="type"><button class="opt-btn active" data-val="Einteiler-Dirndl">Klassischer Einteiler</button><button class="opt-btn" data-val="Zweiteiler">Moderner Zweiteiler</button></div>
-        <div class="sub-label">Ärmel</div>
-        <div class="option-grid" data-group="sleeves"><button class="opt-btn active" data-val="Ärmellos">Ärmellos</button><button class="opt-btn" data-val="Flügelärmel">Flügelärmel (chic ohne Bluse)</button><button class="opt-btn" data-val="Lange Ärmel">Lange Ärmel</button></div>
-        <div class="sub-label">Verschluss</div>
-        <div class="option-grid" data-group="closure"><button class="opt-btn active" data-val="Knopfleiste">Knopfleiste</button><button class="opt-btn" data-val="Reißverschluss">Reißverschluss</button></div>
-        <div class="sub-label">Dirndlbluse</div>
-        <div class="option-grid" data-group="blouse"><button class="opt-btn active" data-val="Ohne Bluse">Ohne Bluse</button><button class="opt-btn" data-val="Puffärmel-Bluse">Puffärmel (Weiß)</button><button class="opt-btn" data-val="Hochgeschlossene Spitzenbluse">Spitze Hochgeschlossen</button></div>
+    <div class="panel">
+      <div class="card"><h2>1. Schnitt &amp; Oberteil</h2>
+        <div class="lbl">Aufbau</div><div class="opts" data-k="type"><button class="opt on" data-v="Einteiler-Dirndl">Einteiler</button><button class="opt" data-v="Zweiteiler">Zweiteiler</button></div>
+        <div class="lbl">Ärmel</div><div class="opts" data-k="sleeve"><button class="opt on" data-v="Ärmellos">Ärmellos</button><button class="opt" data-v="Flügelärmel">Flügelärmel (ohne Bluse)</button><button class="opt" data-v="Lange Ärmel">Lange Ärmel</button></div>
+        <div class="lbl">Verschluss</div><div class="opts" data-k="close"><button class="opt on" data-v="Knopfleiste">Knöpfe</button><button class="opt" data-v="Reißverschluss">Reißverschluss</button></div>
+        <div class="lbl">Bluse</div><div class="opts" data-k="blouse"><button class="opt on" data-v="Ohne Bluse">Ohne Bluse</button><button class="opt" data-v="Puffärmel Weiß">Puffärmel</button><button class="opt" data-v="Spitze Hochgeschlossen">Spitze Hochgeschlossen</button></div>
       </div>
-      <div class="step-card">
-        <div class="step-title"><span class="step-num">2</span> Oberteil-Stoff</div>
-        <div class="swatch-grid" data-group="bodiceFabric">
-          <button class="swatch-btn active" data-val="Alpen-Jacquard Salbei" data-fill="url(#pat-jacquard-green)"><span class="dot" style="background:#3D5245"></span>Jacquard Salbei</button>
-          <button class="swatch-btn" data-val="Alpen-Jacquard Blau" data-fill="url(#pat-jacquard-blue)"><span class="dot" style="background:#5A768C"></span>Jacquard Blau</button>
-          <button class="swatch-btn" data-val="Alpen-Jacquard Bordeaux" data-fill="url(#pat-jacquard-bordeaux)"><span class="dot" style="background:#6E2E38"></span>Jacquard Bordeaux</button>
-          <button class="swatch-btn" data-val="Plain Samt Tannengrün" data-fill="#293E33"><span class="dot" style="background:#293E33"></span>Samt Tannengrün</button>
-          <button class="swatch-btn" data-val="Plain Leinen Sand" data-fill="#CBBBA0"><span class="dot" style="background:#CBBBA0"></span>Plain Leinen Sand</button>
-          <button class="swatch-btn" data-val="Plain Samt Nachtblau" data-fill="#233142"><span class="dot" style="background:#233142"></span>Samt Nachtblau</button>
+      <div class="card"><h2>2. Oberteil-Stoff</h2>
+        <div class="opts" data-k="bodice" data-fill="1">
+          <button class="opt on" data-v="Alpen-Jacquard Salbei" data-f="url(#jqG)">Jacquard Salbei</button>
+          <button class="opt" data-v="Alpen-Jacquard Blau" data-f="url(#jqB)">Jacquard Blau</button>
+          <button class="opt" data-v="Alpen-Jacquard Bordeaux" data-f="url(#jqR)">Jacquard Bordeaux</button>
+          <button class="opt" data-v="Plain Samt Tannengrün" data-f="#293E33">Samt Grün</button>
+          <button class="opt" data-v="Plain Leinen Sand" data-f="#CBBBA0">Leinen Sand</button>
+          <button class="opt" data-v="Plain Samt Nachtblau" data-f="#233142">Samt Blau</button>
         </div>
       </div>
-      <div class="step-card">
-        <div class="step-title"><span class="step-num">3</span> Rock &amp; Stoff</div>
-        <div class="sub-label">Länge</div>
-        <div class="option-grid" data-group="skirtLength"><button class="opt-btn active" data-val="Midi (Modern)">Midi (Modern)</button><button class="opt-btn" data-val="Lang (Bodenlang)">Lang</button></div>
-        <div class="sub-label">Schnitt</div>
-        <div class="option-grid" data-group="skirtCut"><button class="opt-btn active" data-val="In Falten gelegt">In Falten gelegt</button><button class="opt-btn" data-val="Glatt & fließend">Glatt &amp; fließend</button></div>
-        <div class="sub-label">Rockstoff</div>
-        <div class="swatch-grid" data-group="skirtFabric">
-          <button class="swatch-btn active" data-val="Plain Leinen Tannengrün" data-fill="#2F4538"><span class="dot" style="background:#2F4538"></span>Leinen Tannengrün</button>
-          <button class="swatch-btn" data-val="Plain Baumwolle Nachtblau" data-fill="#243447"><span class="dot" style="background:#243447"></span>Baumwolle Blau</button>
-          <button class="swatch-btn" data-val="Plain Leinen Beige" data-fill="#C5B69E"><span class="dot" style="background:#C5B69E"></span>Leinen Beige</button>
-          <button class="swatch-btn" data-val="Plain Rostbraun/Gold" data-fill="#8C5828"><span class="dot" style="background:#8C5828"></span>Rostbraun / Gold</button>
-          <button class="swatch-btn" data-val="Plain Rubinrot" data-fill="#9E2A2B"><span class="dot" style="background:#9E2A2B"></span>Rubinrot</button>
+      <div class="card"><h2>3. Rock &amp; Stoff</h2>
+        <div class="lbl">Länge &amp; Schnitt</div><div class="opts" data-k="len"><button class="opt on" data-v="Midi">Midi (Modern)</button><button class="opt" data-v="Lang">Lang</button></div>
+        <div class="opts" style="margin-top:.4rem" data-k="cut"><button class="opt on" data-v="In Falten">In Falten</button><button class="opt" data-v="Glatt fließend">Glatt &amp; fließend</button></div>
+        <div class="lbl">Stoff</div><div class="opts" data-k="skirt" data-fill="1">
+          <button class="opt on" data-v="Plain Leinen Tannengrün" data-f="#2F4538">Leinen Grün</button>
+          <button class="opt" data-v="Plain Baumwolle Blau" data-f="#243447">Baumwolle Blau</button>
+          <button class="opt" data-v="Plain Leinen Beige" data-f="#C5B69E">Leinen Beige</button>
+          <button class="opt" data-v="Plain Rostbraun" data-f="#8C5828">Rostbraun</button>
+          <button class="opt" data-v="Plain Rubinrot" data-f="#9E2A2B">Rubinrot</button>
         </div>
       </div>
-      <div class="step-card">
-        <div class="step-title"><span class="step-num">4</span> Schürze &amp; Schließe</div>
-        <div class="sub-label">Stil</div>
-        <div class="option-grid" data-group="apronStyle"><button class="opt-btn active" data-val="Gummiband & Metallschließe">Gummiband &amp; Metallschließe</button><button class="opt-btn" data-val="Klassische Schleife">Klassische Schleife</button><button class="opt-btn" data-val="Ohne Schürze">Ohne Schürze</button></div>
-        <div class="sub-label">Farbe</div>
-        <div class="swatch-grid" data-group="apronColor">
-          <button class="swatch-btn active" data-val="Taubenblau" data-fill="#7B93A6"><span class="dot" style="background:#7B93A6"></span>Taubenblau</button>
-          <button class="swatch-btn" data-val="Champagner" data-fill="#E6DEC8"><span class="dot" style="background:#E6DEC8"></span>Champagner</button>
-          <button class="swatch-btn" data-val="Kupfer / Gold" data-fill="#A66E38"><span class="dot" style="background:#A66E38"></span>Kupfer / Gold</button>
-          <button class="swatch-btn" data-val="Salbeigrün" data-fill="#6D8275"><span class="dot" style="background:#6D8275"></span>Salbeigrün</button>
+      <div class="card"><h2>4. Schürze</h2>
+        <div class="opts" data-k="apron"><button class="opt on" data-v="Gummiband & Metallschließe">Metallschließe</button><button class="opt" data-v="Klassische Schleife">Schleife</button><button class="opt" data-v="Ohne Schürze">Ohne Schürze</button></div>
+        <div class="lbl">Farbe</div><div class="opts" data-k="apronC" data-fill="1">
+          <button class="opt on" data-v="Taubenblau" data-f="#7B93A6">Taubenblau</button>
+          <button class="opt" data-v="Champagner" data-f="#E6DEC8">Champagner</button>
+          <button class="opt" data-v="Kupfer/Gold" data-f="#A66E38">Kupfer/Gold</button>
+          <button class="opt" data-v="Salbeigrün" data-f="#6D8275">Salbei</button>
         </div>
       </div>
-      <div class="step-card">
-        <div class="step-title"><span class="step-num">5</span> Accessoires &amp; Taschen</div>
-        <div class="sub-label">Strickjacke / Schal</div>
-        <div class="option-grid" data-group="outerwear"><button class="opt-btn active" data-val="Keine">Keine</button><button class="opt-btn" data-val="Strickjacke Creme">Strickjacke Creme</button><button class="opt-btn" data-val="Strickjacke Tannengrün">Strickjacke Grün</button><button class="opt-btn" data-val="Kaschmir-Schal">Kaschmir-Schal</button></div>
-        <div class="sub-label">Tasche (Quiet Luxury)</div>
-        <div class="option-grid" data-group="bag"><button class="opt-btn active" data-val="Keine">Keine</button><button class="opt-btn" data-val="Mini-Henkeltasche Creme">Mini-Henkeltasche Creme</button><button class="opt-btn" data-val="Mini-Henkeltasche Cognac">Mini-Henkeltasche Cognac</button><button class="opt-btn" data-val="Bucket-Bag Schwarz">Bucket-Bag Schwarz</button></div>
-        <div class="sub-label">Schuhe</div>
-        <div class="option-grid" data-group="shoes"><button class="opt-btn active" data-val="Slingback Hellblau">Slingback Hellblau</button><button class="opt-btn" data-val="Spitzen-Pumps Schwarz">Spitzen-Pumps Schwarz</button><button class="opt-btn" data-val="Samt-Ballerinas Beige">Samt-Ballerinas Beige</button></div>
-        <div class="sub-label">Schmuck &amp; Haarnadeln</div>
-        <div class="option-grid" data-group="jewelry"><button class="opt-btn active" data-val="Ohrringe & Blumen-Haarnadeln">Ohrringe &amp; Blumen-Haarnadeln</button><button class="opt-btn" data-val="Nur Blumen-Haarnadeln">Nur Blumen-Haarnadeln</button><button class="opt-btn" data-val="Kein Schmuck">Kein Schmuck</button></div>
+      <div class="card"><h2>5. Accessoires &amp; Taschen</h2>
+        <div class="lbl">Jacke / Schal</div><div class="opts" data-k="outer"><button class="opt on" data-v="Keine">Keine</button><button class="opt" data-v="Strickjacke Creme">Strickjacke Creme</button><button class="opt" data-v="Strickjacke Grün">Strickjacke Grün</button><button class="opt" data-v="Kaschmir-Schal">Schal</button></div>
+        <div class="lbl">Tasche (Quiet Luxury)</div>
+        <div class="opts" data-k="bag">
+          <button class="opt on" data-v="Keine">Keine</button>
+          <button class="opt" data-v="Mini-Bag Creme">Mini-Bag Creme</button>
+          <button class="opt" data-v="Mini-Bag Cognac">Mini-Bag Cognac</button>
+          <button class="opt" data-v="Bucket-Bag Schwarz">Bucket-Bag Schwarz</button>
+        </div>
+        <div class="lbl">Schuhe &amp; Haarschmuck</div>
+        <div class="opts" data-k="shoe">
+          <button class="opt on" data-v="Slingback Hellblau">Slingback Blau</button>
+          <button class="opt" data-v="Pumps Schwarz">Pumps Schwarz</button>
+          <button class="opt" data-v="Ballerinas Beige">Ballerinas Beige</button>
+        </div>
+        <div class="opts" style="margin-top:.4rem" data-k="jewel">
+          <button class="opt on" data-v="Ohrringe & Blumen-Haarnadeln">Ohrringe &amp; Blumen-Haarnadeln</button>
+          <button class="opt" data-v="Nur Haarnadeln">Nur Haarnadeln</button>
+          <button class="opt" data-v="Ohne">Ohne</button>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-<div class="modal-backdrop" id="summary-modal">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="color:var(--sage);">Dein Design-Blatt für die Schneiderin</h2>
-      <button class="btn-outline" onclick="closeSummary()">✕</button>
-    </div>
-    <p style="font-size:0.9rem; color:var(--muted); margin-top:0.3rem;">Alle gewählten Schnitte, Stoffe und Details auf einen Blick.</p>
-    <ul class="spec-list" id="spec-output"></ul>
-    <div style="text-align:right; margin-top:1.2rem;">
-      <button class="btn-primary" style="padding:0.75rem 1.6rem; font-size:0.95rem;" onclick="window.print()">Als PDF speichern / Drucken</button>
     </div>
   </div>
 </div>
 
+<div class="modal" id="mod">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="color:var(--sage)">Für deine Schneiderin</h2>
+      <button class="btn-out" id="close">✕</button>
+    </div>
+    <ul id="list"></ul>
+    <div style="text-align:right"><button class="btn" onclick="window.print()">Als PDF speichern / Drucken</button></div>
+  </div>
+</div>
+
 <script>
-const state = {
-  type: "Einteiler-Dirndl",
-  sleeves: "Ärmellos",
-  closure: "Knopfleiste",
-  blouse: "Ohne Bluse",
-  bodiceFabric: "Alpen-Jacquard Salbei",
-  bodiceFill: "url(#pat-jacquard-green)",
-  skirtLength: "Midi (Modern)",
-  skirtCut: "In Falten gelegt",
-  skirtFabric: "Plain Leinen Tannengrün",
-  skirtFill: "#2F4538",
-  apronStyle: "Gummiband & Metallschließe",
-  apronColor: "Taubenblau",
-  apronFill: "#7B93A6",
-  outerwear: "Keine",
-  bag: "Keine",
-  shoes: "Slingback Hellblau",
-  jewelry: "Ohrringe & Blumen-Haarnadeln"
-};
-
-function startConfigurator() {
-  document.getElementById("landing-page").style.display = "none";
-  document.getElementById("configurator-page").style.display = "flex";
-  renderMannequin();
+const s={type:"Einteiler-Dirndl",sleeve:"Ärmellos",close:"Knopfleiste",blouse:"Ohne Bluse",bodice:"Alpen-Jacquard Salbei",bodiceF:"url(#jqG)",len:"Midi",cut:"In Falten",skirt:"Plain Leinen Tannengrün",skirtF:"#2F4538",apron:"Gummiband & Metallschließe",apronC:"Taubenblau",apronF:"#7B93A6",outer:"Keine",bag:"Keine",shoe:"Slingback Hellblau",jewel:"Ohrringe & Blumen-Haarnadeln"};
+const $=id=>document.getElementById(id);
+$("go").onclick=()=>{$("home").style.display="none";$("app").style.display="flex";draw();};
+$("back").onclick=()=>{$("app").style.display="none";$("home").style.display="flex";};
+$("close").onclick=()=>$("mod").style.display="none";
+$("done").onclick=()=>{$("list").innerHTML=[["Modell",s.type],["Ärmel",s.sleeve],["Verschluss",s.close],["Bluse",s.blouse],["Oberteil",s.bodice],["Rock",s.len+" · "+s.cut+" ("+s.skirt+")"],["Schürze",s.apron+" ("+s.apronC+")"],["Jacke/Schal",s.outer],["Tasche",s.bag],["Schuhe",s.shoe],["Schmuck",s.jewel]].map(x=>"<li><span>"+x[0]+"</span><b>"+x[1]+"</b></li>").join("");$("mod").style.display="flex";};
+document.querySelectorAll(".opts").forEach(g=>g.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{g.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));b.classList.add("on");s[g.dataset.k]=b.dataset.v;if(g.dataset.fill)s[g.dataset.k+"F"]=b.dataset.f;draw();}));
+function draw(){
+  const sb=s.len==="Lang"?570:495,sc=s.shoe.includes("Schwarz")?"#222":s.shoe.includes("Beige")?"#D4C2A8":"#89A7C2";
+  $("g-shoes").innerHTML='<path d="M148 592h20l-2 16h-23z" fill="'+sc+'"/><path d="M192 592h20l5 16h-23z" fill="'+sc+'"/>';
+  $("g-blouse").innerHTML=s.blouse==="Ohne Bluse"?"":'<path d="M145 135q35 20 70 0l-3 40h-64z" fill="#fff"/><ellipse cx="132" cy="162" rx="16" ry="22" fill="#fff"/><ellipse cx="228" cy="162" rx="16" ry="22" fill="#fff"/>';
+  let sk='<path d="M148 252h64l'+(s.len==="Lang"?43:33)+' '+(sb-252)+'H'+(s.len==="Lang"?105:115)+'z" fill="'+s.skirtF+'"/>';
+  if(s.cut==="In Falten")for(let x=158;x<=202;x+=11)sk+='<line x1="'+x+'" y1="254" x2="'+(x+(x-180)*1.4)+'" y2="'+sb+'" stroke="rgba(0,0,0,.16)" stroke-width="1.5"/>';
+  $("g-skirt").innerHTML=sk;
+  let bd='<path d="M145 136h13q22 28 44 0h13l-3 116h-64z" fill="'+s.bodiceF+'"/>';
+  if(s.sleeve==="Flügelärmel")bd+='<path d="M146 136q-26 9-28 42 17-3 29-16z" fill="'+s.bodiceF+'"/><path d="M214 136q26 9 28 42-17-3-29-16z" fill="'+s.bodiceF+'"/>';
+  if(s.sleeve==="Lange Ärmel")bd+='<path d="M145 138l-21 10-12 137 13 3 23-120z" fill="'+s.bodiceF+'"/><path d="M215 138l21 10 12 137-13 3-23-120z" fill="'+s.bodiceF+'"/>';
+  if(s.close==="Knopfleiste")for(let y=166;y<=242;y+=15)bd+='<circle cx="180" cy="'+y+'" r="2.6" fill="#E8D8B5"/>';
+  $("g-bodice").innerHTML=bd;
+  $("g-apron").innerHTML=s.apron==="Ohne Schürze"?"":'<path d="M152 254h56l20 '+(sb-270)+'H132z" fill="'+s.apronF+'" opacity=".95"/>'+(s.apron.includes("Metall")?'<rect x="171" y="249" width="18" height="13" rx="3" fill="#C9A86A"/>':'<path d="M156 256l-14-8 3 16zm0 0l14-8-3 16z" fill="'+s.apronF+'"/>');
+  $("g-outer").innerHTML=s.outer.includes("Strick")?'<path d="M138 138h18v120h-20l-24 30 12 4 18-117z" fill="'+(s.outer.includes("Creme")?"#EFE9DC":"#2D4236")+'"/><path d="M222 138h-18v120h20l24 30-12 4-18-117z" fill="'+(s.outer.includes("Creme")?"#EFE9DC":"#2D4236")+'"/>':s.outer.includes("Schal")?'<path d="M142 136q38 39 76 0-3 22-38 46-35-24-38-46z" fill="#E6DEC8"/>':"";
+  let ac="";
+  if(s.bag.includes("Mini")){let bc=s.bag.includes("Creme")?"#F4EFE6":"#9E5B34";ac+='<path d="M106 292q10-16 20 0" fill="none" stroke="'+bc+'" stroke-width="3"/><polygon points="102,292 130,292 134,322 98,322" fill="'+bc+'" stroke="#B08D57"/>';}
+  if(s.bag.includes("Bucket"))ac+='<path d="M107 290q9-16 18 0" fill="none" stroke="#1E2022" stroke-width="3"/><rect x="100" y="290" width="32" height="34" rx="6" fill="#1E2022"/>';
+  if(s.jewel.includes("Ohrringe"))ac+='<circle cx="157" cy="76" r="2.8" fill="#F8F5EE" stroke="#B08D57"/><circle cx="203" cy="76" r="2.8" fill="#F8F5EE" stroke="#B08D57"/>';
+  if(s.jewel.includes("Haarnadeln"))ac+='<circle cx="168" cy="44" r="4" fill="#E8C5C8"/><circle cx="180" cy="40" r="4.5" fill="#FBF9F5"/><circle cx="192" cy="44" r="4" fill="#B08D57"/>';
+  $("g-acc").innerHTML=ac;
 }
-
-function backToHome() {
-  document.getElementById("configurator-page").style.display = "none";
-  document.getElementById("landing-page").style.display = "flex";
-}
-
-document.querySelectorAll(".option-grid").forEach(g => {
-  g.querySelectorAll(".opt-btn").forEach(b => {
-    b.onclick = () => {
-      g.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      state[g.dataset.group] = b.dataset.val;
-      renderMannequin();
-    };
-  });
-});
-
-document.querySelectorAll(".swatch-grid").forEach(g => {
-  g.querySelectorAll(".swatch-btn").forEach(b => {
-    b.onclick = () => {
-      g.querySelectorAll(".swatch-btn").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      state[g.dataset.group] = b.dataset.val;
-      if (g.dataset.group === "bodiceFabric") state.bodiceFill = b.dataset.fill;
-      if (g.dataset.group === "skirtFabric") state.skirtFill = b.dataset.fill;
-      if (g.dataset.group === "apronColor") state.apronFill = b.dataset.fill;
-      renderMannequin();
-    };
-  });
-});
-
-function renderMannequin() {
-  const isLong = state.skirtLength.includes("Lang");
-  const sb = isLong ? 575 : 495;
-  let sc = state.shoes.includes("Schwarz") ? "#22252A" : state.shoes.includes("Beige") ? "#D4C2A8" : "#89A7C2";
-  document.getElementById("layer-shoes").innerHTML = '<path d="M148 592 L168 592 L166 608 L143 608 Z" fill="'+sc+'"/><path d="M192 592 L212 592 L217 608 L194 608 Z" fill="'+sc+'"/>';
-
-  document.getElementById("layer-blouse").innerHTML = state.blouse === "Ohne Bluse" ? "" :
-    (state.blouse.includes("Hochgeschlossen") ? '<path d="M155 125 L205 125 L210 165 L150 165 Z" fill="#FFF"/>' : '<path d="M145 135 Q180 155 215 135 L212 175 L148 175 Z" fill="#FFF"/>') +
-    '<ellipse cx="132" cy="162" rx="16" ry="22" fill="#FFF"/><ellipse cx="228" cy="162" rx="16" ry="22" fill="#FFF"/>';
-
-  let sk = '<path d="M148 252 L212 252 L'+(isLong?255:245)+' '+sb+' L'+(isLong?105:115)+' '+sb+' Z" fill="'+state.skirtFill+'"/>';
-  if (state.skirtCut.includes("Falten")) {
-    for (let x = 158; x <= 202; x += 11) sk += '<line x1="'+x+'" y1="254" x2="'+(x+(x-180)*1.4)+'" y2="'+sb+'" stroke="rgba(0,0,0,0.16)" stroke-width="1.5"/>';
-  }
-  if (state.type.includes("Zweiteiler")) sk += '<rect x="147" y="250" width="66" height="6" fill="rgba(0,0,0,0.22)"/>';
-  document.getElementById("layer-skirt").innerHTML = sk;
-
-  let bd = '<path d="M145 136 L158 136 Q180 164 202 136 L215 136 L212 252 L148 252 Z" fill="'+state.bodiceFill+'"/>';
-  if (state.sleeves.includes("Flügelärmel")) {
-    bd += '<path d="M146 136 Q120 145 118 178 Q135 175 147 162 Z" fill="'+state.bodiceFill+'"/><path d="M214 136 Q240 145 242 178 Q225 175 213 162 Z" fill="'+state.bodiceFill+'"/>';
-  } else if (state.sleeves.includes("Lange")) {
-    bd += '<path d="M145 138 L124 148 L112 285 L125 288 L148 168 Z" fill="'+state.bodiceFill+'"/><path d="M215 138 L236 148 L248 285 L235 288 L212 168 Z" fill="'+state.bodiceFill+'"/>';
-  }
-  if (state.closure.includes("Knopfleiste")) {
-    for (let y = 166; y <= 242; y += 15) bd += '<circle cx="180" cy="'+y+'" r="2.6" fill="#E8D8B5"/>';
-  } else {
-    bd += '<line x1="180" y1="158" x2="180" y2="250" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="3,2"/>';
-  }
-  document.getElementById("layer-bodice").innerHTML = bd;
-
-  let ap = "";
-  if (!state.apronStyle.includes("Ohne")) {
-    ap += '<path d="M152 254 L208 254 L228 '+(sb-16)+' L132 '+(sb-16)+' Z" fill="'+state.apronFill+'" opacity="0.95"/><rect x="148" y="251" width="64" height="9" fill="'+state.apronFill+'"/>';
-    ap += state.apronStyle.includes("Metallschließe")
-      ? '<rect x="171" y="249" width="18" height="13" rx="3" fill="#C9A86A"/><circle cx="180" cy="255.5" r="2.2" fill="#FFF"/>'
-      : '<path d="M156 256 L142 248 L145 264 Z M156 256 L170 248 L167 264 Z" fill="'+state.apronFill+'"/><path d="M154 258 L148 315 L155 315 Z M158 258 L164 315 L157 315 Z" fill="'+state.apronFill+'"/>';
-  }
-  document.getElementById("layer-apron").innerHTML = ap;
-
-  let ou = "";
-  if (state.outerwear.includes("Strickjacke")) {
-    let cc = state.outerwear.includes("Creme") ? "#EFE9DC" : "#2D4236";
-    ou += '<path d="M138 138 L156 138 L156 258 L136 258 L112 288 L124 292 L142 175 Z" fill="'+cc+'"/><path d="M222 138 L204 138 L204 258 L224 258 L248 288 L236 292 L218 175 Z" fill="'+cc+'"/>';
-  } else if (state.outerwear.includes("Schal")) {
-    ou += '<path d="M142 136 Q180 175 218 136 Q215 158 180 182 Q145 158 142 136 Z" fill="#E6DEC8"/>';
-  }
-  document.getElementById("layer-outerwear").innerHTML = ou;
-
-  let ac = "";
-  if (state.bag.includes("Mini-Henkeltasche")) {
-    let bc = state.bag.includes("Creme") ? "#F4EFE6" : "#9E5B34";
-    ac += '<path d="M106 292 Q116 276 126 292" fill="none" stroke="'+bc+'" stroke-width="3"/><polygon points="102,292 130,292 134,322 98,322" fill="'+bc+'" stroke="#B08D57"/><rect x="113" y="302" width="6" height="6" fill="#C9A86A"/>';
-  } else if (state.bag.includes("Bucket-Bag")) {
-    ac += '<path d="M107 290 Q116 274 125 290" fill="none" stroke="#1E2022" stroke-width="3"/><rect x="100" y="290" width="32" height="34" rx="6" fill="#1E2022"/>';
-  }
-  if (state.jewelry.includes("Ohrringe")) ac += '<circle cx="157" cy="76" r="2.8" fill="#F8F5EE" stroke="#B08D57"/><circle cx="203" cy="76" r="2.8" fill="#F8F5EE" stroke="#B08D57"/>';
-  if (state.jewelry.includes("Haarnadeln")) ac += '<circle cx="168" cy="44" r="4" fill="#E8C5C8"/><circle cx="180" cy="40" r="4.5" fill="#FBF9F5"/><circle cx="192" cy="44" r="4" fill="#B08D57"/>';
-  document.getElementById("layer-accessories").innerHTML = ac;
-}
-
-function resetDesign() { location.reload(); }
-
-function openSummary() {
-  const items = [
-    ["Modell & Aufbau", state.type],
-    ["Ärmel", state.sleeves],
-    ["Verschluss", state.closure],
-    ["Dirndlbluse", state.blouse],
-    ["Oberteil-Stoff", state.bodiceFabric],
-    ["Rock", state.skirtLength + " · " + state.skirtCut + " (" + state.skirtFabric + ")"],
-    ["Schürze", state.apronStyle + (state.apronStyle.includes("Ohne") ? "" : " (" + state.apronColor + ")")],
-    ["Jacke / Schal", state.outerwear],
-    ["Tasche", state.bag],
-    ["Schuhe", state.shoes],
-    ["Schmuck & Haarnadeln", state.jewelry]
-  ];
-  document.getElementById("spec-output").innerHTML = items.map(i => "<li><span>"+i[0]+"</span><span>"+i[1]+"</span></li>").join("");
-  document.getElementById("summary-modal").style.display = "flex";
-}
-
-function closeSummary() { document.getElementById("summary-modal").style.display = "none"; }
 </script>
 </body>
 </html>
